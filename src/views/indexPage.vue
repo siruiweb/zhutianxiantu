@@ -1,124 +1,234 @@
 <template>
-  <div class="index">
-    <div class="index2">
-你自凡尘穿越而来，身怀天道系统，踏入此方修仙世界
-      <el-button class="button" @click="goHome">开始游戏</el-button>
-      <el-button class="button" @click="dialogVisible = true">隐私政策</el-button>
+  <div class="login-page">
+    <div class="login-container">
+      <h1 class="title">诸天仙途</h1>
+      
+      <!-- 游客进入 -->
+      <div class="guest-section">
+        <el-button type="primary" size="large" @click="guestEnter" :loading="loading">
+          游客进入
+        </el-button>
+      </div>
+      
+      <el-divider>或</el-divider>
+      
+      <!-- 登录表单 -->
+      <el-form :model="form" class="login-form">
+        <el-form-item>
+          <el-input v-model="form.username" placeholder="账号" size="large" />
+        </el-form-item>
+        <el-form-item>
+          <el-input v-model="form.password" type="password" placeholder="密码" size="large" />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="success" size="large" @click="handleLogin" :loading="loading" style="width: 100%">
+            登录
+          </el-button>
+        </el-form-item>
+        <el-form-item>
+          <el-button size="large" @click="handleRegister" :loading="loading" style="width: 100%">
+            注册
+          </el-button>
+        </el-form-item>
+      </el-form>
+      
+      <el-divider />
+      
+      <!-- 隐私政策 -->
+      <div class="privacy">
+        <el-checkbox v-model="agreePrivacy" />
+        <span>我已阅读并同意 <el-link type="primary" @click="showPrivacy = true">《隐私政策》</el-link></span>
+      </div>
     </div>
-    <el-dialog v-model="dialogVisible" :lock-scroll="false" title="隐私政策" width="420px">
-      <div class="custom-html md-stream-desktop">
-        <p>
-          我们非常重视您的隐私，并致力于保护您的个人信息。鉴于诸天仙途是一款完全在线的联网游戏，我们特此明确声明：
-        </p>
-        <el-collapse v-model="activeName" accordion>
-          <el-collapse-item name="1">
-            <template #title>
-              <div class="custom-title">无数据收集</div>
-            </template>
-            <p>
-              游戏设计为无需网络连接即可运行的单机游戏。因此，我们不会通过任何方式收集、存储、传输或使用您的个人信息，包括但不限于您的姓名、联系方式、地理位置、设备信息或游戏内行为数据。
-            </p>
-          </el-collapse-item>
-          <el-collapse-item name="2">
-            <template #title>
-              <div class="custom-title">无第三方数据共享</div>
-            </template>
-            <p>
-              由于游戏不收集任何个人信息，我们自然也不会将任何数据分享给第三方机构或个人。我们承诺尊重并保护您的隐私权益，确保您的游戏体验不受任何不必要的干扰。
-            </p>
-          </el-collapse-item>
-          <el-collapse-item name="3">
-            <template #title>
-              <div class="custom-title">本地存储</div>
-            </template>
-            <p>
-              虽然游戏可能需要在您的设备上存储一些必要的游戏文件（如存档、设置等），但这些数据仅用于游戏的正常运行，且完全存储在您的本地设备上。我们不会将这些数据上传至服务器或用于除游戏运行以外的任何目的。
-            </p>
-          </el-collapse-item>
-          <el-collapse-item name="4">
-            <template #title>
-              <div class="custom-title">隐私权保护</div>
-            </template>
-            <p>
-              我们理解隐私权对于每位玩家都至关重要。因此，我们承诺将持续关注并遵守所有适用的隐私保护法律法规，不断改进和优化我们的隐私保护措施。
-            </p>
-          </el-collapse-item>
-          <el-collapse-item name="5">
-            <template #title>
-              <div class="custom-title">政策更新</div>
-            </template>
-            <p>
-              虽然游戏的离线特性意味着我们的隐私政策不太可能发生重大变化，但我们仍保留根据法律法规变化或游戏技术更新对隐私政策进行修订的权利。任何政策更新都将在此页面上公布，并注明生效日期。
-            </p>
-          </el-collapse-item>
-          <el-divider>结语</el-divider>
-          <p>感谢您游玩本游戏！我们承诺将继续努力，为您带来安全、愉快的游戏体验。</p>
-        </el-collapse>
+    
+    <!-- 隐私政策弹窗 -->
+    <el-dialog v-model="showPrivacy" title="隐私政策" width="500px">
+      <div class="privacy-content">
+        <p>我们非常重视用户的隐私保护...</p>
+        <p>1. 数据收集：我们会收集必要的游戏数据用于提供游戏服务...</p>
+        <p>2. 数据存储：您的游戏数据将安全存储在我们的服务器上...</p>
+        <p>3. 隐私保护：我们将采取严格的安全措施保护您的个人信息...</p>
       </div>
       <template #footer>
-        <span class="dialog-footer">
-          <el-button @click="zhengce(false)">拒 绝</el-button>
-          <el-button type="primary" @click="zhengce(true)">同 意</el-button>
-        </span>
+        <el-button @click="agreePrivacy = false">不同意</el-button>
+        <el-button type="primary" @click="agreePrivacy = true">同意</el-button>
       </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup>
-  import { ref, onMounted } from 'vue'
-  import { useRouter } from 'vue-router'
-  import { useMainStore } from '@/plugins/store'
-  import { ElNotification } from 'element-plus'
+import { ref, reactive } from 'vue'
+import { useRouter } from 'vue-router'
+import { useMainStore } from '@/plugins/store'
+import { ElMessage } from 'element-plus'
+import axios from 'axios'
 
-  const router = useRouter()
-  const local = useMainStore()
-  const player = ref({})
-  const activeName = ref('')
-  const dialogVisible = ref(true)
+const router = useRouter()
+const store = useMainStore()
+const loading = ref(false)
+const agreePrivacy = ref(false)
+const showPrivacy = ref(false)
 
-  const zhengce = bool => {
-    if (bool) router.push('/second')
-    else ElNotification({ title: '提示', message: '未同意隐私政策无法进入游戏' })
-    player.value.zc = bool
-    dialogVisible.value = false
+const form = reactive({
+  username: '',
+  password: ''
+})
+
+// API地址
+const API_BASE = 'http://zhutianxiantuadmin.shengame.net/api.php'
+
+// 游客进入
+const guestEnter = async () => {
+  if (!agreePrivacy.value) {
+    ElMessage.warning('请先阅读并同意隐私政策')
+    return
   }
-
-  const goHome = () => {
-    if (!player.value.zc) {
-      ElNotification({ title: '提示', message: '未同意隐私政策无法进入游戏' })
-      return
+  
+  loading.value = true
+  try {
+    const res = await axios.post(`${API_BASE}/game/guestCreate`)
+    if (res.data.code === 200) {
+      // 保存玩家信息到本地
+      localStorage.setItem('player_id', res.data.data.player_id)
+      localStorage.setItem('player_nickname', res.data.data.nickname)
+      localStorage.setItem('is_guest', '1')
+      
+      ElMessage.success('欢迎来到诸天仙途！')
+      router.push('/second')
+    } else {
+      ElMessage.error(res.data.msg || '创建失败')
     }
-    router.push('/second')
+  } catch (error) {
+    console.error(error)
+    ElMessage.error('网络错误，请稍后重试')
+  } finally {
+    loading.value = false
   }
+}
 
-  onMounted(() => {
-    if (local) {
-      player.value = local.player
-      player.value.zc = player.value.zc ? player.value.zc : false
-      dialogVisible.value = !player.value.zc
+// 登录
+const handleLogin = async () => {
+  if (!form.username || !form.password) {
+    ElMessage.warning('请输入账号和密码')
+    return
+  }
+  if (!agreePrivacy.value) {
+    ElMessage.warning('请先阅读并同意隐私政策')
+    return
+  }
+  
+  loading.value = true
+  try {
+    const res = await axios.post(`${API_BASE}/game/login`, {
+      username: form.username,
+      password: form.password
+    })
+    if (res.data.code === 200) {
+      localStorage.setItem('player_id', res.data.data.player.id)
+      localStorage.setItem('player_nickname', res.data.data.player.nickname)
+      localStorage.setItem('is_guest', '0')
+      
+      ElMessage.success('登录成功！')
+      router.push('/second')
+    } else {
+      ElMessage.error(res.data.msg || '登录失败')
     }
-  })
+  } catch (error) {
+    console.error(error)
+    ElMessage.error('网络错误，请稍后重试')
+  } finally {
+    loading.value = false
+  }
+}
+
+// 注册
+const handleRegister = async () => {
+  if (!form.username || !form.password) {
+    ElMessage.warning('请输入账号和密码')
+    return
+  }
+  if (!agreePrivacy.value) {
+    ElMessage.warning('请先阅读并同意隐私政策')
+    return
+  }
+  
+  loading.value = true
+  try {
+    const res = await axios.post(`${API_BASE}/game/register`, {
+      username: form.username,
+      password: form.password
+    })
+    if (res.data.code === 200) {
+      ElMessage.success('注册成功，请登录！')
+    } else {
+      ElMessage.error(res.data.msg || '注册失败')
+    }
+  } catch (error) {
+    console.error(error)
+    ElMessage.error('网络错误，请稍后重试')
+  } finally {
+    loading.value = false
+  }
+}
 </script>
+
 <style scoped>
-  .index {
-    position: relative;
-    min-height: 574px;
-  }
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  padding: 20px;
+}
 
-  @media only screen and (max-width: 768px) {
-    .index2 {
-      display: grid;
-      width: 100%;
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-    }
+.login-container {
+  width: 100%;
+  max-width: 400px;
+  padding: 40px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
 
-    .index2 .button {
-      margin-top: 50px;
-      width: 100%;
-      margin-left: 0;
-    }
-  }
+.title {
+  text-align: center;
+  color: #ffd700;
+  font-size: 32px;
+  margin-bottom: 30px;
+  text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+}
+
+.guest-section {
+  margin-bottom: 20px;
+}
+
+.guest-section .el-button {
+  width: 100%;
+  height: 50px;
+  font-size: 18px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+}
+
+.login-form {
+  margin-top: 20px;
+}
+
+.privacy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #999;
+  font-size: 12px;
+}
+
+.privacy-content {
+  max-height: 400px;
+  overflow-y: auto;
+  line-height: 1.8;
+}
 </style>
